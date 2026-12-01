@@ -15,6 +15,7 @@ from uc_intg_hdfury.device import HDFuryDevice
 from uc_intg_hdfury.remote import HDFuryRemote
 from uc_intg_hdfury.sensor import create_sensors
 from uc_intg_hdfury.select_entities import create_select_entities
+from uc_intg_hdfury.webview import create_webview
 
 _LOG = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ class HDFuryDriver(BaseIntegrationDriver[HDFuryDevice, HDFuryConfig]):
                 lambda cfg, dev: create_sensors(cfg, dev),
                 lambda cfg, dev: create_select_entities(cfg, dev),
                 lambda cfg, dev: create_buttons(cfg, dev),
+                create_webview,
             ],
             driver_id="uc-intg-hdfury",
         )

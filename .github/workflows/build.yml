@@ -22,7 +22,7 @@ jobs:
       version: ${{ steps.check.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check whether version needs a release
         id: check
@@ -75,7 +75,7 @@ jobs:
             bash -c \
             "cd /workspace && \
               python -m pip install -r requirements.txt && \
-              pyinstaller --clean --onedir --name intg-${{ env.DRIVER_ID }} --add-data driver.json:. --collect-all zeroconf --collect-all ucapi --collect-all ucapi_framework uc_intg_hdfury/__init__.py"
+              pyinstaller --clean --onedir --strip --name intg-${{ env.DRIVER_ID }} --add-data driver.json:. --collect-all zeroconf --collect-all ucapi --collect-all ucapi_framework uc_intg_hdfury/__init__.py"
 
       - name: Prepare artifacts
         shell: bash

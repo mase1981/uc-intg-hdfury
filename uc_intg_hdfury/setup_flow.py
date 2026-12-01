@@ -49,7 +49,7 @@ class HDFurySetupFlow(BaseSetupFlow[HDFuryConfig]):
         )
 
     def _address_form(self, model_id: str, address: str = "", port: int | None = None,
-                      error: str = "") -> RequestUserInput:
+                      error: str = "", use_webview: bool = False) -> RequestUserInput:
         model_config = get_model_config(model_id)
         settings: list[dict[str, Any]] = []
         if error:
@@ -68,6 +68,11 @@ class HDFurySetupFlow(BaseSetupFlow[HDFuryConfig]):
                 "label": {"en": "Port"},
                 "field": {"number": {"value": port or model_config.default_port}},
             },
+            {
+                "id": "use_webview",
+                "label": {"en": "Add web UI view (Remote firmware 2.14.0+)"},
+                "field": {"checkbox": {"value": use_webview}},
+            },
         ]
         return RequestUserInput({"en": "HDFury Device Address"}, settings)
 
@@ -83,19 +88,20 @@ class HDFurySetupFlow(BaseSetupFlow[HDFuryConfig]):
             return self._address_form(model_id)
 
         address = str(input_values.get("address", "")).strip()
+        use_webview = str(input_values.get("use_webview", "false")).strip().lower() == "true"
         if not address:
-            return self._address_form(model_id, error="IP address is required.")
+            return self._address_form(model_id, error="IP address is required.", use_webview=use_webview)
 
         try:
             port = int(float(input_values.get("port") or get_model_config(model_id).default_port))
         except (TypeError, ValueError):
-            return self._address_form(model_id, address, error="Port must be a number.")
+            return self._address_form(model_id, address, error="Port must be a number.", use_webview=use_webview)
         if not 1 <= port <= 65535:
-            return self._address_form(model_id, address, error="Port must be 1-65535.")
+            return self._address_form(model_id, address, error="Port must be 1-65535.", use_webview=use_webview)
 
         if not await self._test_connection(address, port):
             return self._address_form(
-                model_id, address, port, f"Cannot connect to HDFury device at {address}:{port}"
+                model_id, address, port, f"Cannot connect to HDFury device at {address}:{port}", use_webview
             )
 
         model_config = get_model_config(model_id)
@@ -110,6 +116,7 @@ class HDFurySetupFlow(BaseSetupFlow[HDFuryConfig]):
             address=address,
             port=port,
             model_id=model_id,
+            use_webview=use_webview,
         )
 
     async def _test_connection(self, address: str, port: int) -> bool:

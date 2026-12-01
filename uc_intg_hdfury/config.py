@@ -17,3 +17,4 @@ class HDFuryConfig:
     address: str
     port: int
     model_id: str = "vrroom"
+    use_webview: bool = False

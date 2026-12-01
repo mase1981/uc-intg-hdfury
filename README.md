@@ -102,6 +102,8 @@ Available through remote entity UI pages.
 4. Configure: Select model, enter IP address
 5. Done - entities are created automatically
 
+**Web UI view (optional):** tick *Add web UI view* in setup to add a web view of the device's own web page (requires Remote firmware 2.14.0 or newer).
+
 ### Option 2: Docker (Advanced Users)
 
 The integration is available as a pre-built Docker image from GitHub Container Registry:
